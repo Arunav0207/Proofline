@@ -6,10 +6,10 @@ export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
 
 const toneClasses: Record<Tone, string> = {
   neutral: 'bg-muted text-muted-foreground ring-border',
-  primary: 'bg-primary-soft text-primary ring-primary/20',
-  success: 'bg-success-soft text-success ring-success/20',
-  warning: 'bg-warning-soft text-warning ring-warning/25',
-  danger: 'bg-danger-soft text-danger ring-danger/20',
+  primary: 'bg-primary-soft text-primary ring-primary-border/80',
+  success: 'bg-success-soft text-success ring-success-border/80',
+  warning: 'bg-warning-soft text-warning ring-warning-border/90',
+  danger: 'bg-danger-soft text-danger ring-danger-border/80',
 }
 
 const dotClasses: Record<Tone, string> = {
@@ -34,12 +34,12 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-4 ring-1 ring-inset',
         toneClasses[tone],
         className,
       )}
     >
-      {dot && <span aria-hidden className={cn('size-1.5 rounded-full', dotClasses[tone])} />}
+      {dot && <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', dotClasses[tone])} />}
       {children}
     </span>
   )
@@ -63,9 +63,9 @@ export const caseStatusMeta: Record<CaseStatus, { tone: Tone; label: string }> =
   approved: { tone: 'success', label: 'Approved' },
   corrected: { tone: 'primary', label: 'Corrected' },
   rejected: { tone: 'danger', label: 'Rejected' },
-  escalated: { tone: 'warning', label: 'Escalated to manager' },
+  escalated: { tone: 'warning', label: 'Escalated' },
   'info-requested': { tone: 'warning', label: 'Info requested' },
-  'manual-review': { tone: 'neutral', label: 'In manual review' },
+  'manual-review': { tone: 'neutral', label: 'Manual review' },
 }
 
 export function confidenceTone(confidence: number): Tone {

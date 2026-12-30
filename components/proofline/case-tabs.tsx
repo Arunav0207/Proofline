@@ -4,14 +4,20 @@ import { useRef } from 'react'
 import { cn } from '@/lib/utils'
 import type { ReviewCase } from '@/lib/cases'
 import type { CaseStatus } from '@/lib/review-store'
-import { caseStatusMeta, confidenceTone, riskTone } from './status-pill'
+import { caseStatusMeta, confidenceTone, riskTone, StatusPill } from './status-pill'
 
-const dot: Record<string, string> = {
+const barBg: Record<string, string> = {
   success: 'bg-success',
   warning: 'bg-warning',
   danger: 'bg-danger',
   primary: 'bg-primary',
   neutral: 'bg-muted-foreground',
+}
+
+const riskShort = {
+  low: 'Low risk',
+  medium: 'Med risk',
+  high: 'High risk',
 }
 
 export function CaseTabs({
@@ -43,18 +49,21 @@ export function CaseTabs({
     <div
       role="tablist"
       aria-label="Review cases"
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 xl:grid-cols-4"
+      className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 xl:grid-cols-4"
     >
       {cases.map((c, i) => {
         const active = c.id === activeId
         const status = statuses[c.id] ?? 'pending'
-        const decided = status !== 'pending'
+        const statusMeta = caseStatusMeta[status]
+        const confTone = confidenceTone(c.confidence)
+
         return (
           <button
             key={c.id}
             ref={(el) => {
               refs.current[i] = el
             }}
+            type="button"
             role="tab"
             id={`tab-${c.id}`}
             aria-selected={active}
@@ -63,37 +72,60 @@ export function CaseTabs({
             onClick={() => onSelect(c.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'flex min-w-56 flex-col gap-2 rounded-xl border bg-card p-3.5 text-left shadow-xs transition-all sm:min-w-0',
+              'surface-card-interactive relative flex min-w-60 flex-col gap-2.5 overflow-hidden rounded-xl border bg-card p-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-w-0',
               active
-                ? 'border-primary ring-2 ring-primary/15'
-                : 'hover:border-input hover:shadow-sm',
+                ? 'border-primary bg-primary-soft/20 ring-1 ring-primary/25'
+                : 'border-border hover:border-input',
             )}
           >
+            {active && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-primary" />}
+
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Case {String.fromCharCode(65 + i)} · {c.ticketId}
               </span>
-              <span className={cn('size-2 rounded-full', dot[riskTone[c.risk]])} aria-hidden />
+              <StatusPill tone={riskTone[c.risk]} dot={false} className="px-2 py-0 text-[10px]">
+                {riskShort[c.risk]}
+              </StatusPill>
             </div>
+
             <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-semibold">{c.label}</span>
+              <span className="text-[13.5px] font-semibold tracking-tight text-foreground">
+                {c.label}
+              </span>
               <span className="truncate text-xs text-muted-foreground">
                 {c.customer} · {c.problem}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <span className={cn('size-1.5 rounded-full', dot[confidenceTone(c.confidence)])} aria-hidden />
-                <span className="font-mono tabular-nums text-foreground">{c.confidence}%</span> confidence
-              </span>
-              <span
-                className={cn(
-                  'font-medium',
-                  decided ? 'text-foreground' : 'text-primary',
-                )}
-              >
-                {caseStatusMeta[status].label}
-              </span>
+
+            <div className="flex flex-col gap-1.5 pt-0.5">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="font-mono font-medium tabular-nums text-foreground">
+                  {c.confidence}% <span className="font-sans font-normal text-muted-foreground">conf.</span>
+                </span>
+                <span
+                  className={cn(
+                    'font-medium',
+                    status === 'pending'
+                      ? 'text-primary'
+                      : statusMeta.tone === 'success'
+                        ? 'text-success'
+                        : statusMeta.tone === 'warning'
+                          ? 'text-warning'
+                          : statusMeta.tone === 'danger'
+                            ? 'text-danger'
+                            : 'text-muted-foreground',
+                  )}
+                >
+                  {statusMeta.label}
+                </span>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <div
+                  className={cn('h-full rounded-full transition-all duration-300', barBg[confTone])}
+                  style={{ width: `${c.confidence}%` }}
+                />
+              </div>
             </div>
           </button>
         )

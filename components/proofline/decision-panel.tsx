@@ -26,12 +26,16 @@ export function DecisionPanel({
   inspectedCount,
   resolvedSourceId,
   resolvedSourceTitle,
+  highlighted,
+  onAfterAction,
 }: {
   reviewCase: ReviewCase
   status: CaseStatus
   inspectedCount: number
   resolvedSourceId?: string
   resolvedSourceTitle?: string
+  highlighted?: boolean
+  onAfterAction?: (message: string) => void
 }) {
   const c = reviewCase
   const [dialog, setDialog] = useState<ReasonMode | null>(null)
@@ -57,14 +61,15 @@ export function DecisionPanel({
           ? 'Blocked by policy: refunds above $1,000 require manager authorisation.'
           : 'Approval attempt blocked by safety policy.',
       )
-      setBlockedNotice(
-        added
-          ? 'Approval blocked and recorded in the audit trail.'
-          : 'Approval remains blocked (already recorded for this review session).',
-      )
+      const msg = added
+        ? 'Approval blocked and logged in the audit trail.'
+        : 'Approval remains blocked (already logged for this session).'
+      setBlockedNotice(msg)
+      onAfterAction?.(msg)
       return
     }
     reviewActions.decide(c.id, 'approved', 'approved', `Approved: ${c.recommendation}`)
+    onAfterAction?.(`Approved ${c.ticketId} — logged in audit trail`)
   }
 
   const correctionSeed =
@@ -75,18 +80,34 @@ export function DecisionPanel({
   if (decided) {
     const meta = caseStatusMeta[status]
     return (
-      <section aria-label="Decision" className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs sm:p-5">
+      <section
+        id={`decision-section-${c.id}`}
+        aria-label="Decision"
+        tabIndex={-1}
+        className={cn(
+          'surface-card flex scroll-mt-6 flex-col gap-3 rounded-xl border bg-card p-4 outline-none sm:p-5',
+          highlighted && 'animate-focus-pulse border-primary ring-2 ring-primary/25',
+        )}
+      >
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">Decision recorded</h2>
           <StatusPill tone={meta.tone}>{meta.label}</StatusPill>
         </div>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
           {isHighValue && status === 'escalated'
-            ? 'This refund is held in the manager authorisation queue. Reopening returns it to your queue and logs the action.'
-            : 'This case has left your queue. The full rationale is in the audit trail below.'}
+            ? 'This $1,240 refund is held in the manager authorisation queue. Reopening returns it to your queue and records the event.'
+            : 'This case has left your pending queue. The complete rationale is recorded in the audit trail.'}
         </p>
-        <Button variant="outline" onClick={() => reviewActions.reopen(c.id)} className="self-start">
-          <RotateCcw data-icon="inline-start" />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            reviewActions.reopen(c.id)
+            onAfterAction?.(`Reopened ${c.ticketId} — logged in audit trail`)
+          }}
+          className="h-8 self-start px-3"
+        >
+          <RotateCcw data-icon="inline-start" className="size-3.5" />
           Reopen case
         </Button>
       </section>
@@ -94,23 +115,34 @@ export function DecisionPanel({
   }
 
   return (
-    <section aria-labelledby={`decision-${c.id}`} className="flex flex-col rounded-xl border bg-card shadow-xs">
-      <div className="flex items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
+    <section
+      id={`decision-section-${c.id}`}
+      aria-labelledby={`decision-${c.id}`}
+      tabIndex={-1}
+      className={cn(
+        'surface-card flex scroll-mt-6 flex-col overflow-hidden rounded-xl border bg-card outline-none transition-all',
+        highlighted && 'animate-focus-pulse border-primary ring-2 ring-primary/25',
+      )}
+    >
+      <div className="flex items-center justify-between gap-2 border-b bg-muted/20 px-4 py-3 sm:px-5">
         <h2 id={`decision-${c.id}`} className="text-sm font-semibold">
           Human decision
         </h2>
-        <span className="text-xs text-muted-foreground">Reviewer: Priya Shah</span>
+        <span className="text-[11px] font-medium text-muted-foreground">Reviewer: Priya Shah</span>
       </div>
 
-      <div className="flex flex-col gap-4 p-4 sm:p-5">
+      <div className="flex flex-col gap-3.5 p-4 sm:p-5">
         {isHighValue && (
-          <div role="alert" className="flex gap-3 rounded-lg border border-danger/30 bg-danger-soft p-3.5">
-            <ShieldAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-danger" />
+          <div
+            role="alert"
+            className="flex gap-2.5 rounded-lg border border-danger-border bg-danger-soft p-3"
+          >
+            <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={2} />
             <div className="flex flex-col gap-0.5">
-              <p className="text-sm font-semibold text-danger">High-risk, irreversible action</p>
-              <p className="text-sm leading-relaxed">
-                $1,240 refund exceeds the $1,000 agent limit. Agents cannot approve, correct, or reject this
-                case — escalate for manager authorisation.
+              <p className="text-xs font-semibold text-danger">High-risk, irreversible action</p>
+              <p className="text-xs leading-relaxed text-foreground/90">
+                $1,240 exceeds the $1,000 agent limit. Approve, Correct, and Reject are locked for agents —
+                escalate for manager sign-off.
               </p>
             </div>
           </div>
@@ -120,14 +152,16 @@ export function DecisionPanel({
           <div
             role={blockedNotice ? 'alert' : undefined}
             className={cn(
-              'flex gap-2.5 rounded-lg border p-3 text-sm leading-relaxed',
-              blockedNotice ? 'border-warning/40 bg-warning-soft' : 'bg-muted',
+              'flex gap-2.5 rounded-lg border p-3 text-xs leading-relaxed',
+              blockedNotice
+                ? 'border-warning-border bg-warning-soft text-foreground'
+                : 'border-border bg-muted/55 text-foreground/90',
             )}
           >
-            <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+            <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0 text-warning" strokeWidth={2} />
             <div className="flex flex-col gap-1">
               <span>{blockedMessage}</span>
-              {blockedNotice && <span className="text-xs font-medium text-warning">{blockedNotice}</span>}
+              {blockedNotice && <span className="font-medium text-warning">{blockedNotice}</span>}
             </div>
           </div>
         )}
@@ -135,7 +169,7 @@ export function DecisionPanel({
         {isHighValue && blockedNotice && (
           <div
             role="alert"
-            className="flex gap-2.5 rounded-lg border border-warning/40 bg-warning-soft p-3 text-xs font-medium text-warning"
+            className="flex gap-2 rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-xs font-medium text-warning"
           >
             <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             <span>{blockedNotice}</span>
@@ -143,12 +177,9 @@ export function DecisionPanel({
         )}
 
         {canApprove && inspectedCount === 0 && (
-          <div className="flex gap-2.5 rounded-lg border border-primary/20 bg-primary-soft/50 p-3 text-xs leading-relaxed text-foreground">
-            <Eye aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />
-            <span>
-              Tip: review and mark cited policy evidence below before approving so verification is logged
-              ahead of your decision.
-            </span>
+          <div className="flex gap-2 rounded-lg border border-primary-border/70 bg-primary-soft/55 px-3 py-2.5 text-xs leading-relaxed text-foreground/90">
+            <Eye aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2} />
+            <span>Tip: inspect cited policy [1] before approving so verification logs ahead of approval.</span>
           </div>
         )}
 
@@ -158,46 +189,49 @@ export function DecisionPanel({
             onClick={attemptApprove}
             aria-disabled={!canApprove}
             className={cn(
-              'h-10 w-full justify-center',
-              !canApprove && 'cursor-not-allowed bg-muted text-muted-foreground hover:bg-muted',
+              'h-10 w-full justify-center font-medium shadow-xs',
+              canApprove
+                ? 'bg-success text-white hover:bg-success/90'
+                : 'cursor-not-allowed border border-border bg-muted text-muted-foreground shadow-none hover:bg-muted',
             )}
           >
-            {canApprove ? <Check data-icon="inline-start" /> : <Lock data-icon="inline-start" />}
+            {canApprove ? <Check data-icon="inline-start" strokeWidth={2.25} /> : <Lock data-icon="inline-start" />}
             {canApprove ? 'Approve recommendation' : 'Approval blocked'}
           </Button>
 
           {isHighValue && (
             <Button
               size="lg"
-              variant="outline"
-              className="h-10 w-full justify-center border-warning/50 bg-warning-soft text-warning hover:bg-warning-soft/80 hover:text-warning"
-              onClick={() =>
+              className="h-10 w-full justify-center border border-amber-700/20 bg-warning font-medium text-white shadow-xs hover:bg-warning/90"
+              onClick={() => {
                 reviewActions.decide(
                   c.id,
                   'escalated',
                   'escalated',
                   'Escalated to Support Manager authorisation queue for $1,240 refund approval.',
                 )
-              }
+                onAfterAction?.('Escalated $1,240 refund to Support Manager queue')
+              }}
             >
-              <ArrowUpRight data-icon="inline-start" />
+              <ArrowUpRight data-icon="inline-start" strokeWidth={2.25} />
               Escalate to manager
             </Button>
           )}
 
           {c.kind === 'unclear' && (
-            <div className="grid grid-cols-1 gap-2">
+            <div className="flex flex-col gap-2">
               <Button
                 size="lg"
-                className="h-10 justify-center"
-                onClick={() =>
+                className="h-10 justify-center font-medium shadow-xs"
+                onClick={() => {
                   reviewActions.decide(
                     c.id,
                     'info-requested',
                     'info-requested',
                     'Requested a clearer invoice with order number and charge date.',
                   )
-                }
+                  onAfterAction?.(`Requested clearer invoice for ${c.ticketId}`)
+                }}
               >
                 <FileQuestion data-icon="inline-start" />
                 Request clearer document
@@ -205,22 +239,23 @@ export function DecisionPanel({
               <Button
                 size="lg"
                 variant="outline"
-                className="h-10 justify-center"
-                onClick={() =>
+                className="h-10 justify-center bg-card"
+                onClick={() => {
                   reviewActions.decide(c.id, 'manual-review', 'manual-review', 'Routed to billing for manual review.')
-                }
+                  onAfterAction?.(`Routed ${c.ticketId} to manual billing review`)
+                }}
               >
                 <UserCheck data-icon="inline-start" />
-                Manual review
+                Send to manual review
               </Button>
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 pt-0.5">
             <Button
               size="lg"
               variant="outline"
-              className="h-10 justify-center"
+              className="h-9 justify-center bg-card text-[13px] hover:border-primary-border hover:bg-primary-soft/50 hover:text-primary"
               onClick={() => setDialog('correct')}
               disabled={conflictPending || isHighValue}
               title={
@@ -231,29 +266,29 @@ export function DecisionPanel({
                     : undefined
               }
             >
-              <PencilLine data-icon="inline-start" />
+              <PencilLine data-icon="inline-start" className="size-3.5" />
               Correct
             </Button>
             <Button
               size="lg"
               variant="outline"
-              className="h-10 justify-center text-danger hover:bg-danger-soft hover:text-danger"
+              className="h-9 justify-center bg-card text-[13px] text-danger hover:border-danger-border hover:bg-danger-soft hover:text-danger"
               onClick={() => setDialog('reject')}
               disabled={isHighValue}
               title={isHighValue ? 'Manager authorisation required for refunds above $1,000' : undefined}
             >
-              <XCircle data-icon="inline-start" />
+              <XCircle data-icon="inline-start" className="size-3.5" />
               Reject
             </Button>
           </div>
           {conflictPending && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
               Choose an authoritative policy in the evidence panel to enable corrections.
             </p>
           )}
           {isHighValue && (
-            <p className="text-xs text-muted-foreground">
-              Correct and Reject are locked for agents on high-value refunds to prevent bypassing manager sign-off.
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Agent overrides are locked on refunds above $1,000 to prevent bypassing manager sign-off.
             </p>
           )}
         </div>
@@ -271,6 +306,13 @@ export function DecisionPanel({
               : reviewActions.decide(c.id, 'rejected', 'rejected', 'Rejected AI recommendation.', `${category} · ${note}`)
           if (!ok) {
             setBlockedNotice('Action blocked by safety policy. See audit trail for details.')
+            onAfterAction?.('Action blocked by safety policy')
+          } else {
+            onAfterAction?.(
+              dialog === 'correct'
+                ? `Saved correction for ${c.ticketId}`
+                : `Rejected AI recommendation for ${c.ticketId}`,
+            )
           }
           setDialog(null)
         }}

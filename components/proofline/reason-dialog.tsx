@@ -75,7 +75,7 @@ export function ReasonDialog({
         if (e.target === ref.current) onClose()
       }}
       aria-labelledby="reason-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border bg-card p-0 text-card-foreground shadow-2xl"
+      className="dialog-surface m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border bg-card p-0 text-card-foreground"
     >
       <form
         onSubmit={(e) => {

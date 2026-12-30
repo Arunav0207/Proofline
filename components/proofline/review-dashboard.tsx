@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CASES, getCase } from '@/lib/cases'
 import { reviewActions, useReviewState } from '@/lib/review-store'
@@ -24,8 +25,11 @@ export function ReviewDashboard() {
   const [navOpen, setNavOpen] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const [highlightedSourceId, setHighlightedSourceId] = useState<string | null>(null)
+  const [highlightDecision, setHighlightDecision] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
   const resetDialogRef = useRef<HTMLDialogElement>(null)
   const highlightTimerRef = useRef<number | null>(null)
+  const toastTimerRef = useRef<number | null>(null)
 
   const active = getCase(activeId)
   const status = state.statuses[active.id] ?? 'pending'
@@ -55,26 +59,60 @@ export function ReviewDashboard() {
   useEffect(() => {
     return () => {
       if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current)
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
     }
   }, [])
+
+  function showToast(message: string) {
+    setToast(message)
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3200)
+  }
+
+  function clearHighlightTimer() {
+    if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current)
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedSourceId(null)
+      setHighlightDecision(false)
+    }, 2600)
+  }
 
   function selectCase(caseId: string) {
     setActiveId(caseId)
     setActiveView('queue')
     setHighlightedSourceId(null)
+    setHighlightDecision(false)
   }
 
   function handleCiteSource(sourceId: string) {
     setHighlightedSourceId(sourceId)
+    setHighlightDecision(false)
     const el = document.getElementById(`evidence-${sourceId}`)
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' })
       el.focus({ preventScroll: true })
     }
-    if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current)
-    highlightTimerRef.current = window.setTimeout(() => {
-      setHighlightedSourceId((curr) => (curr === sourceId ? null : curr))
-    }, 2800)
+    clearHighlightTimer()
+  }
+
+  function handleJumpToTarget(caseId: string, targetElementId?: string, highlightSourceId?: string) {
+    setActiveId(caseId)
+    setActiveView('queue')
+    setHighlightedSourceId(highlightSourceId ?? null)
+    setHighlightDecision(Boolean(targetElementId && targetElementId.startsWith('decision-section-')))
+
+    if (targetElementId) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(targetElementId)
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            el.focus({ preventScroll: true })
+          }
+        })
+      })
+    }
+    clearHighlightTimer()
   }
 
   function confirmReset() {
@@ -82,12 +120,14 @@ export function ReviewDashboard() {
     setActiveId(CASES[0].id)
     setActiveView('queue')
     setHighlightedSourceId(null)
+    setHighlightDecision(false)
     setResetOpen(false)
+    showToast('Demo state reset to the 4 initial cases')
   }
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">
+      <aside className="sticky top-0 hidden h-dvh w-[264px] shrink-0 lg:block">
         <AppSidebar
           activeView={activeView}
           onSelectView={setActiveView}
@@ -101,7 +141,7 @@ export function ReviewDashboard() {
           <button
             type="button"
             aria-label="Close navigation"
-            className="absolute inset-0 bg-sidebar/50"
+            className="absolute inset-0 bg-sidebar/60 backdrop-blur-[2px]"
             onClick={() => setNavOpen(false)}
           />
           <div className="relative h-full w-72 max-w-[85%] shadow-2xl animate-in slide-in-from-left duration-200">
@@ -116,7 +156,7 @@ export function ReviewDashboard() {
         </div>
       )}
 
-      <main className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+      <main className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-1 flex-col gap-4 overflow-x-clip px-4 py-4 sm:px-6 lg:gap-4 lg:px-7 lg:py-5">
         <DashboardHeader
           activeView={activeView}
           showGuideButton={state.onboardingDismissed}
@@ -132,8 +172,11 @@ export function ReviewDashboard() {
             {!state.onboardingDismissed && (
               <OnboardingCard
                 state={state}
-                onSelectCase={selectCase}
-                onDismiss={() => reviewActions.dismissOnboarding()}
+                onJumpToTarget={handleJumpToTarget}
+                onDismiss={() => {
+                  reviewActions.dismissOnboarding()
+                  showToast('Quick guide hidden — reopen anytime from the header')
+                }}
               />
             )}
 
@@ -143,9 +186,9 @@ export function ReviewDashboard() {
               role="tabpanel"
               id={`panel-${active.id}`}
               aria-labelledby={`tab-${active.id}`}
-              className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]"
+              className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]"
             >
-              <div className="flex min-w-0 flex-col gap-5">
+              <div className="flex min-w-0 flex-col gap-4">
                 <RecommendationCard reviewCase={active} onCiteSource={handleCiteSource} />
                 <EvidencePanel
                   reviewCase={active}
@@ -153,9 +196,10 @@ export function ReviewDashboard() {
                   resolvedSourceId={resolvedSourceId}
                   highlightedSourceId={highlightedSourceId}
                   locked={status !== 'pending'}
+                  onAfterAction={showToast}
                 />
               </div>
-              <div className="flex min-w-0 flex-col gap-5">
+              <div className="flex min-w-0 flex-col gap-4">
                 <DecisionPanel
                   key={active.id}
                   reviewCase={active}
@@ -163,6 +207,8 @@ export function ReviewDashboard() {
                   inspectedCount={inspectedList.length}
                   resolvedSourceId={resolvedSourceId}
                   resolvedSourceTitle={resolvedSource?.title}
+                  highlighted={highlightDecision}
+                  onAfterAction={showToast}
                 />
                 <TrustPanel
                   reviewCase={active}
@@ -174,9 +220,20 @@ export function ReviewDashboard() {
             </div>
           </>
         ) : (
-          <DecisionHistory entries={state.audit} onOpenCase={selectCase} />
+          <DecisionHistory entries={state.audit} onOpenCase={selectCase} onAfterAction={showToast} />
         )}
       </main>
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="dialog-surface fixed bottom-5 right-5 z-50 flex max-w-[calc(100vw-2.5rem)] items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar px-3.5 py-2.5 text-xs font-medium text-sidebar-accent-foreground animate-in fade-in slide-in-from-bottom-2 duration-200"
+        >
+          <CheckCircle2 aria-hidden className="size-4 shrink-0 text-emerald-400" strokeWidth={2} />
+          <span>{toast}</span>
+        </div>
+      )}
 
       <dialog
         ref={resetDialogRef}
@@ -185,22 +242,22 @@ export function ReviewDashboard() {
           if (e.target === resetDialogRef.current) setResetOpen(false)
         }}
         aria-labelledby="reset-dialog-title"
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border bg-card p-0 text-card-foreground shadow-2xl"
+        className="dialog-surface m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border bg-card p-0 text-card-foreground"
       >
-        <div className="flex flex-col gap-2 border-b px-5 py-4">
+        <div className="flex flex-col gap-1.5 border-b px-5 py-4">
           <h2 id="reset-dialog-title" className="text-base font-semibold">
             Reset demo state?
           </h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-[13px] leading-relaxed text-muted-foreground">
             This clears all decisions, evidence inspections, conflict resolutions, and audit records stored in
             this browser and restores the 4 seeded demo cases.
           </p>
         </div>
-        <div className="flex justify-end gap-2 bg-muted/50 px-5 py-3">
-          <Button type="button" variant="outline" onClick={() => setResetOpen(false)}>
+        <div className="flex justify-end gap-2 bg-muted/40 px-5 py-3">
+          <Button type="button" variant="outline" size="sm" className="bg-card" onClick={() => setResetOpen(false)}>
             Cancel
           </Button>
-          <Button type="button" variant="destructive" onClick={confirmReset}>
+          <Button type="button" variant="destructive" size="sm" onClick={confirmReset}>
             Reset demo
           </Button>
         </div>
