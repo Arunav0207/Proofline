@@ -14,7 +14,7 @@ export function StatsRow({ stats }: { stats: QueueStats }) {
     {
       label: 'Reviewed',
       value: stats.reviewed,
-      hint: 'Decided this session',
+      hint: 'This session',
       icon: CheckCircle2,
       iconWrap: 'bg-success-soft text-success ring-success-border/60',
     },

@@ -34,7 +34,7 @@ export function OnboardingCard({
     {
       id: 'decide',
       title: 'Record human decision',
-      hint: 'Approve Case A or request info on Case B',
+      hint: 'Approve Case A or request info',
       done: decidedAny,
       cta: 'Review Case A',
       caseId: 'case-a',

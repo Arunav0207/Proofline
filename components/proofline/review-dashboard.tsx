@@ -102,15 +102,13 @@ export function ReviewDashboard() {
     setHighlightDecision(Boolean(targetElementId && targetElementId.startsWith('decision-section-')))
 
     if (targetElementId) {
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          const el = document.getElementById(targetElementId)
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-            el.focus({ preventScroll: true })
-          }
-        })
-      })
+      window.setTimeout(() => {
+        const el = document.getElementById(targetElementId)
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          el.focus({ preventScroll: true })
+        }
+      }, 40)
     }
     clearHighlightTimer()
   }

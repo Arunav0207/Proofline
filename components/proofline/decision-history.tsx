@@ -154,9 +154,13 @@ export function DecisionHistory({
               <span className="font-mono font-semibold text-foreground">{summary.total}</span> events
             </span>
             <span aria-hidden>·</span>
-            <span>{summary.decisions} decisions</span>
+            <span>
+              {summary.decisions} {summary.decisions === 1 ? 'decision' : 'decisions'}
+            </span>
             <span aria-hidden>·</span>
-            <span>{summary.inspections} inspections</span>
+            <span>
+              {summary.inspections} {summary.inspections === 1 ? 'inspection' : 'inspections'}
+            </span>
             <span aria-hidden>·</span>
             <span>{summary.blocked} blocked</span>
           </div>
