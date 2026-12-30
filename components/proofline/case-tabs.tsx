@@ -28,9 +28,13 @@ export function CaseTabs({
   const refs = useRef<(HTMLButtonElement | null)[]>([])
 
   function onKeyDown(e: React.KeyboardEvent, index: number) {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    let next: number | null = null
+    if (e.key === 'ArrowRight') next = (index + 1) % cases.length
+    else if (e.key === 'ArrowLeft') next = (index - 1 + cases.length) % cases.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = cases.length - 1
+    if (next === null) return
     e.preventDefault()
-    const next = (index + (e.key === 'ArrowRight' ? 1 : -1) + cases.length) % cases.length
     refs.current[next]?.focus()
     onSelect(cases[next].id)
   }

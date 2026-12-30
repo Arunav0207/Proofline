@@ -11,11 +11,13 @@ export function EvidencePanel({
   reviewCase,
   inspected,
   resolvedSourceId,
+  highlightedSourceId,
   locked,
 }: {
   reviewCase: ReviewCase
   inspected: string[]
   resolvedSourceId?: string
+  highlightedSourceId?: string | null
   locked: boolean
 }) {
   const c = reviewCase
@@ -27,7 +29,7 @@ export function EvidencePanel({
         <div className="flex items-center gap-2">
           <FileText aria-hidden className="size-4 text-muted-foreground" />
           <h2 id={`evidence-${c.id}`} className="text-sm font-semibold">
-            Evidence
+            Evidence &amp; citations
           </h2>
           <span className="text-xs text-muted-foreground">
             {c.evidence.length} {c.evidence.length === 1 ? 'source' : 'sources'}
@@ -65,26 +67,45 @@ export function EvidencePanel({
       )}
 
       <ul className={cn('grid gap-3 p-4 sm:p-5', isConflict && 'md:grid-cols-2')}>
-        {c.evidence.map((src) => {
+        {c.evidence.map((src, index) => {
           const meta = verificationMeta[src.status]
           const seen = inspected.includes(src.id)
           const authoritative = resolvedSourceId === src.id
+          const highlighted = highlightedSourceId === src.id
+          const citationNumber = index + 1
+
           return (
             <li
               key={src.id}
+              id={`evidence-${src.id}`}
+              tabIndex={-1}
               className={cn(
-                'flex flex-col gap-3 rounded-lg border p-4 transition-colors',
+                'flex scroll-mt-6 flex-col gap-3 rounded-lg border p-4 transition-all outline-none',
                 authoritative && 'border-success bg-success-soft/50',
-                isConflict && resolvedSourceId && !authoritative && 'opacity-60',
+                highlighted && 'border-primary bg-primary-soft/40 ring-2 ring-primary/30',
+                isConflict && resolvedSourceId && !authoritative && !highlighted && 'opacity-60',
               )}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-sm font-semibold">{src.title}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {src.section}
-                    {src.version ? ` · ${src.version}` : ''}
+                <div className="flex min-w-0 items-start gap-2">
+                  <span
+                    aria-label={`Citation ${citationNumber}`}
+                    className={cn(
+                      'mt-0.5 inline-flex h-5 shrink-0 items-center rounded border px-1.5 font-mono text-[11px] font-semibold leading-none',
+                      highlighted
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-primary/25 bg-primary-soft text-primary',
+                    )}
+                  >
+                    [{citationNumber}]
                   </span>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-semibold">{src.title}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {src.section}
+                      {src.version ? ` · ${src.version}` : ''}
+                    </span>
+                  </div>
                 </div>
                 <StatusPill tone={authoritative ? 'success' : meta.tone}>
                   {authoritative ? 'Authoritative' : meta.label}

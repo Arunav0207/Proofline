@@ -1,27 +1,20 @@
 'use client'
 
-import { useState } from 'react'
 import {
+  Activity,
   BookOpen,
   Check,
-  ChevronsUpDown,
   History,
   Inbox,
   Settings,
   ShieldCheck,
-  Activity,
   X,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-const WORKSPACES = [
-  { id: 'nw-eu', name: 'Northwind Support', region: 'EU · Refunds' },
-  { id: 'nw-us', name: 'Northwind Support', region: 'US · Escalations' },
-]
+export type NavView = 'queue' | 'history'
 
-const NAV = [
-  { label: 'Review Queue', icon: Inbox, active: true },
-  { label: 'Decision History', icon: History },
+const PLANNED_NAV = [
   { label: 'Knowledge Sources', icon: BookOpen },
   { label: 'Approval Policies', icon: ShieldCheck },
   { label: 'Quality Signals', icon: Activity },
@@ -29,15 +22,22 @@ const NAV = [
 ]
 
 export function AppSidebar({
+  activeView,
+  onSelectView,
   pendingCount,
+  auditCount,
   onClose,
 }: {
+  activeView: NavView
+  onSelectView: (view: NavView) => void
   pendingCount: number
+  auditCount: number
   onClose?: () => void
 }) {
-  const [workspaceId, setWorkspaceId] = useState(WORKSPACES[0].id)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const workspace = WORKSPACES.find((w) => w.id === workspaceId) ?? WORKSPACES[0]
+  function handleNavigate(view: NavView) {
+    onSelectView(view)
+    onClose?.()
+  }
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -65,14 +65,8 @@ export function AppSidebar({
         )}
       </div>
 
-      <div className="relative px-3">
-        <button
-          type="button"
-          onClick={() => setMenuOpen((o) => !o)}
-          aria-expanded={menuOpen}
-          aria-haspopup="listbox"
-          className="flex w-full items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/60 px-3 py-2.5 text-left hover:bg-sidebar-accent"
-        >
+      <div className="px-3">
+        <div className="flex w-full items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/60 px-3 py-2.5 text-left">
           <span
             aria-hidden
             className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-border text-xs font-semibold text-sidebar-accent-foreground"
@@ -81,38 +75,11 @@ export function AppSidebar({
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-medium text-sidebar-accent-foreground">
-              {workspace.name}
+              Northwind Support
             </span>
-            <span className="truncate text-xs text-sidebar-muted">{workspace.region}</span>
+            <span className="truncate text-xs text-sidebar-muted">Demo sandbox · 4 cases</span>
           </span>
-          <ChevronsUpDown className="size-4 shrink-0 text-sidebar-muted" />
-        </button>
-        {menuOpen && (
-          <ul
-            role="listbox"
-            aria-label="Workspaces"
-            className="absolute inset-x-3 top-full z-10 mt-1 flex flex-col gap-0.5 rounded-lg border border-sidebar-border bg-sidebar p-1 shadow-xl"
-          >
-            {WORKSPACES.map((w) => (
-              <li key={w.id} role="option" aria-selected={w.id === workspaceId}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWorkspaceId(w.id)
-                    setMenuOpen(false)
-                  }}
-                  className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-sm hover:bg-sidebar-accent"
-                >
-                  <span className="flex flex-col">
-                    <span className="text-sidebar-accent-foreground">{w.name}</span>
-                    <span className="text-xs text-sidebar-muted">{w.region}</span>
-                  </span>
-                  {w.id === workspaceId && <Check className="size-4 text-sidebar-primary" />}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        </div>
       </div>
 
       <nav aria-label="Primary" className="mt-6 flex-1 px-3">
@@ -120,27 +87,64 @@ export function AppSidebar({
           Workspace
         </p>
         <ul className="flex flex-col gap-0.5">
-          {NAV.map((item) => (
+          <li>
+            <button
+              type="button"
+              aria-current={activeView === 'queue' ? 'page' : undefined}
+              onClick={() => handleNavigate('queue')}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors',
+                activeView === 'queue'
+                  ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+                  : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
+              )}
+            >
+              <Inbox className="size-4 shrink-0" />
+              <span className="flex-1">Review Queue</span>
+              {pendingCount > 0 && (
+                <span className="rounded-full bg-sidebar-primary px-1.5 py-0.5 text-[11px] font-semibold leading-none text-sidebar-primary-foreground">
+                  {pendingCount}
+                </span>
+              )}
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              aria-current={activeView === 'history' ? 'page' : undefined}
+              onClick={() => handleNavigate('history')}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors',
+                activeView === 'history'
+                  ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+                  : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
+              )}
+            >
+              <History className="size-4 shrink-0" />
+              <span className="flex-1">Decision History</span>
+              <span className="rounded-full bg-sidebar-border px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none tabular-nums text-sidebar-foreground">
+                {auditCount}
+              </span>
+            </button>
+          </li>
+        </ul>
+
+        <p className="mt-6 px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-sidebar-muted">
+          Planned (not in demo)
+        </p>
+        <ul className="flex flex-col gap-0.5" aria-label="Planned features not yet available">
+          {PLANNED_NAV.map((item) => (
             <li key={item.label}>
-              <a
-                href="#"
-                aria-current={item.active ? 'page' : undefined}
-                onClick={(e) => e.preventDefault()}
-                className={cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
-                  item.active
-                    ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
-                    : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
-                )}
+              <div
+                aria-disabled="true"
+                className="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-muted/80"
               >
-                <item.icon className="size-4 shrink-0" />
-                <span className="flex-1">{item.label}</span>
-                {item.active && pendingCount > 0 && (
-                  <span className="rounded-full bg-sidebar-primary px-1.5 py-0.5 text-[11px] font-semibold leading-none text-sidebar-primary-foreground">
-                    {pendingCount}
-                  </span>
-                )}
-              </a>
+                <item.icon aria-hidden className="size-4 shrink-0 opacity-70" />
+                <span className="flex-1 truncate">{item.label}</span>
+                <span className="rounded bg-sidebar-border/80 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-sidebar-muted">
+                  Soon
+                </span>
+              </div>
             </li>
           ))}
         </ul>

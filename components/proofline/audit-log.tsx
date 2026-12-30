@@ -9,16 +9,17 @@ import {
   GitCompareArrows,
   Lock,
   PencilLine,
+  RotateCcw,
   Sparkles,
   UserCheck,
   XCircle,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { CASES } from '@/lib/cases'
-import type { AuditEntry, AuditType } from '@/lib/review-store'
+import { formatUtcDateTime, getCaseLabel } from '@/lib/cases'
+import { sortAuditNewestFirst, type AuditEntry, type AuditType } from '@/lib/review-store'
 
-const META: Record<AuditType, { label: string; icon: LucideIcon; className: string }> = {
+export const AUDIT_META: Record<AuditType, { label: string; icon: LucideIcon; className: string }> = {
   generated: { label: 'Recommendation generated', icon: Sparkles, className: 'bg-primary-soft text-primary' },
   'evidence-inspected': { label: 'Evidence inspected', icon: Eye, className: 'bg-muted text-muted-foreground' },
   approved: { label: 'Human approval', icon: Check, className: 'bg-success-soft text-success' },
@@ -29,16 +30,12 @@ const META: Record<AuditType, { label: string; icon: LucideIcon; className: stri
   'manual-review': { label: 'Sent to manual review', icon: UserCheck, className: 'bg-muted text-muted-foreground' },
   'conflict-resolved': { label: 'Conflict resolved', icon: GitCompareArrows, className: 'bg-success-soft text-success' },
   'approval-blocked': { label: 'Approval blocked', icon: Lock, className: 'bg-danger-soft text-danger' },
+  reopened: { label: 'Case reopened', icon: RotateCcw, className: 'bg-muted text-foreground' },
 }
-
-const timeFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 export function AuditLog({ entries, activeCaseId }: { entries: AuditEntry[]; activeCaseId: string }) {
   const [scope, setScope] = useState<'case' | 'all'>('case')
-  const visible = entries
-    .filter((e) => scope === 'all' || e.caseId === activeCaseId)
-    .slice()
-    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+  const visible = sortAuditNewestFirst(entries).filter((e) => scope === 'all' || e.caseId === activeCaseId)
 
   return (
     <section aria-labelledby="audit-title" className="flex flex-col rounded-xl border bg-card shadow-xs">
@@ -73,8 +70,7 @@ export function AuditLog({ entries, activeCaseId }: { entries: AuditEntry[]; act
           <li className="px-5 py-8 text-center text-sm text-muted-foreground">No activity yet.</li>
         )}
         {visible.map((e, i) => {
-          const meta = META[e.type]
-          const caseIndex = CASES.findIndex((c) => c.id === e.caseId)
+          const meta = AUDIT_META[e.type]
           return (
             <li key={e.id} className="flex gap-3 px-4 py-3 sm:px-5">
               <div className="flex flex-col items-center">
@@ -87,18 +83,14 @@ export function AuditLog({ entries, activeCaseId }: { entries: AuditEntry[]; act
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                   <span className="text-sm font-medium">
                     {meta.label}
-                    {scope === 'all' && caseIndex >= 0 && (
+                    {scope === 'all' && (
                       <span className="ml-1.5 font-mono text-xs font-normal text-muted-foreground">
-                        Case {String.fromCharCode(65 + caseIndex)}
+                        {getCaseLabel(e.caseId)}
                       </span>
                     )}
                   </span>
-                  <time
-                    dateTime={e.timestamp}
-                    suppressHydrationWarning
-                    className="font-mono text-xs tabular-nums text-muted-foreground"
-                  >
-                    {timeFmt.format(new Date(e.timestamp))}
+                  <time dateTime={e.timestamp} className="font-mono text-xs tabular-nums text-muted-foreground">
+                    {formatUtcDateTime(e.timestamp)}
                   </time>
                 </div>
                 <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{e.detail}</p>

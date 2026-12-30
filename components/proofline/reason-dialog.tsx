@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -63,12 +63,17 @@ export function ReasonDialog({
   }, [open, mode, initialCorrection])
 
   const isCorrect = mode === 'correct'
-  const valid = note.trim().length >= 5 && (!isCorrect || corrected.trim().length >= 5)
+  const noteTrimmed = note.trim()
+  const correctedTrimmed = corrected.trim()
+  const valid = noteTrimmed.length >= 5 && (!isCorrect || correctedTrimmed.length >= 5)
 
   return (
     <dialog
       ref={ref}
       onClose={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose()
+      }}
       aria-labelledby="reason-title"
       className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border bg-card p-0 text-card-foreground shadow-2xl"
     >
@@ -76,7 +81,11 @@ export function ReasonDialog({
         onSubmit={(e) => {
           e.preventDefault()
           if (!valid) return
-          onSubmit({ category, note: note.trim(), corrected: isCorrect ? corrected.trim() : undefined })
+          onSubmit({
+            category,
+            note: noteTrimmed,
+            corrected: isCorrect ? correctedTrimmed : undefined,
+          })
         }}
         className="flex flex-col"
       >
@@ -86,7 +95,7 @@ export function ReasonDialog({
               {isCorrect ? 'Correct recommendation' : 'Reject recommendation'}
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Your reason is recorded in the audit trail and used to measure AI quality.
+              Your reason is recorded in the audit trail for review and accountability.
             </p>
           </div>
           <button
@@ -110,20 +119,29 @@ export function ReasonDialog({
                 rows={2}
                 required
               />
+              {correctedTrimmed.length < 5 && (
+                <span className="text-xs text-danger">Enter at least 5 characters for the corrected decision.</span>
+              )}
             </div>
           )}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="category">Reason</Label>
-            <select
-              id="category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="h-9 rounded-md border border-input bg-card px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              {REASONS[mode].map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="h-9 w-full appearance-none rounded-lg border border-input bg-card pl-3 pr-9 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {REASONS[mode].map((r) => (
+                  <option key={r}>{r}</option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden
+                className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+            </div>
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="note">Notes for the audit trail</Label>
@@ -140,7 +158,11 @@ export function ReasonDialog({
               required
               minLength={5}
             />
-            <span className="text-xs text-muted-foreground">Minimum 5 characters.</span>
+            <span className="text-xs text-muted-foreground">
+              {noteTrimmed.length >= 5
+                ? `${noteTrimmed.length} characters recorded.`
+                : `Minimum 5 characters (${Math.max(0, 5 - noteTrimmed.length)} more needed).`}
+            </span>
           </div>
         </div>
 

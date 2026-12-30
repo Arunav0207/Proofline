@@ -2,6 +2,12 @@ export type RiskLevel = 'low' | 'medium' | 'high'
 export type VerificationStatus = 'verified' | 'unverified' | 'conflict' | 'missing'
 export type CaseKind = 'clear' | 'unclear' | 'conflict' | 'high-value'
 
+export interface ReasoningPoint {
+  text: string
+  sourceIds: string[]
+  contextLabel?: string
+}
+
 export interface EvidenceSource {
   id: string
   title: string
@@ -25,7 +31,7 @@ export interface ReviewCase {
   problem: string
   customerMessage: string
   recommendation: string
-  reasoning: string[]
+  reasoning: ReasoningPoint[]
   confidence: number
   risk: RiskLevel
   evidenceAvailable: boolean
@@ -52,9 +58,19 @@ export const CASES: ReviewCase[] = [
       'Hi, my ceramic pour-over set arrived with the carafe cracked down the side. The box looked fine from outside. Can I get a refund?',
     recommendation: 'Request a photo of the damage, then review the refund.',
     reasoning: [
-      'Order delivered 4 days ago, within the 30-day damaged-goods window.',
-      'Order value of $86 is below the $250 photo-optional threshold, but carrier claim requires one image.',
-      'No prior refund claims on this account in the last 12 months.',
+      {
+        text: 'Order delivered 4 days ago, within the 30-day damaged-goods window.',
+        sourceIds: ['ev-a1'],
+      },
+      {
+        text: 'Carrier claim requires at least one photo of the damage before issuing a refund.',
+        sourceIds: ['ev-a1'],
+      },
+      {
+        text: 'No prior refund claims on this account in the last 12 months.',
+        sourceIds: [],
+        contextLabel: 'Account record',
+      },
     ],
     confidence: 94,
     risk: 'low',
@@ -90,9 +106,19 @@ export const CASES: ReviewCase[] = [
       'I was charged twice for the same order, invoice attached. Please refund the duplicate.',
     recommendation: 'Cannot determine refund amount. Request a clearer invoice or route to manual review.',
     reasoning: [
-      'OCR extracted 38% of the invoice; order number and totals are illegible.',
-      'No matching duplicate charge could be located without an order number.',
-      'Customer email matches 3 orders in the last 60 days.',
+      {
+        text: 'OCR extracted 38% of the invoice; order number and totals are illegible.',
+        sourceIds: ['ev-b2'],
+      },
+      {
+        text: 'No matching duplicate charge could be located without an order number.',
+        sourceIds: ['ev-b1', 'ev-b2'],
+      },
+      {
+        text: 'Customer email matches 3 orders in the last 60 days.',
+        sourceIds: [],
+        contextLabel: 'Account record',
+      },
     ],
     confidence: 41,
     risk: 'medium',
@@ -138,9 +164,19 @@ export const CASES: ReviewCase[] = [
       'I want to return my unopened blender. I bought it 41 days ago. Your site said I had 45 days.',
     recommendation: 'Possibly eligible for refund. Source policies disagree on the return window.',
     reasoning: [
-      'Purchase was 41 days ago, unopened.',
-      'Help Center article states a 45-day window; Internal Returns SOP states 30 days.',
-      'Cannot determine which document is authoritative for this order date.',
+      {
+        text: 'Purchase was 41 days ago, unopened.',
+        sourceIds: [],
+        contextLabel: 'Order record',
+      },
+      {
+        text: 'Help Center article states a 45-day window; Internal Returns SOP states 30 days.',
+        sourceIds: ['ev-c1', 'ev-c2'],
+      },
+      {
+        text: 'Cannot determine which document is authoritative for this order date.',
+        sourceIds: ['ev-c1', 'ev-c2'],
+      },
     ],
     confidence: 52,
     risk: 'medium',
@@ -187,9 +223,18 @@ export const CASES: ReviewCase[] = [
       'The espresso machine stopped heating after two weeks. I would like a full refund rather than a repair.',
     recommendation: 'Escalate to an authorised manager for refund approval.',
     reasoning: [
-      'Order value $1,240 exceeds the $1,000 agent refund limit.',
-      'Defect reported within the 30-day warranty window.',
-      'Refund is irreversible once issued to the payment processor.',
+      {
+        text: 'Order value $1,240 exceeds the $1,000 agent refund limit.',
+        sourceIds: ['ev-d1'],
+      },
+      {
+        text: 'Defect reported within the 30-day warranty window.',
+        sourceIds: ['ev-d2'],
+      },
+      {
+        text: 'Refund is irreversible once issued to the payment processor.',
+        sourceIds: ['ev-d1'],
+      },
     ],
     confidence: 89,
     risk: 'high',
@@ -242,4 +287,23 @@ export function formatDate(iso: string) {
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(iso))
+}
+
+export function formatUtcDateTime(iso: string) {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso
+  const formatted = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'UTC',
+  }).format(date)
+  return `${formatted} UTC`
+}
+
+export function getCaseLabel(id: string) {
+  const index = CASES.findIndex((c) => c.id === id)
+  return index >= 0 ? `Case ${String.fromCharCode(65 + index)}` : id
 }
