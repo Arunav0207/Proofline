@@ -8,25 +8,26 @@ PROOFLINE helps a support reviewer inspect an AI recommendation, identify what i
 
 The Proof Gap separates each case into four explicit states:
 
-- **What we know** â€” claims linked to verified evidence.
-- **What we cannot prove** â€” missing fields and unsupported reasoning.
-- **What conflicts** â€” contradictory policy sources that require resolution.
-- **What requires human judgement** â€” approval limits and decisions that must remain with an authorised person.
+- **What we know** — claims linked to verified evidence.
+- **What we cannot prove** — missing fields and unsupported reasoning.
+- **What conflicts** — contradictory policy sources that require resolution.
+- **What requires human judgement** — approval limits and decisions that must remain with an authorised person.
 
-The Evidence Trail connects the recommendation â†’ supporting evidence â†’ proof gap â†’ human action â†’ Decision Receipt. Selecting a source reference takes the reviewer to the evidence record.
+The Evidence Trail connects the recommendation → supporting evidence → proof gap → human action → Decision Receipt.
 
 ## Demo
 
-[Open the public prototype](https://proofline-red-eta.vercel.app/)
+[Open the public prototype](https://proofline-red-eta.vercel.app/).
 
-Use the five seeded scenarios:
+The demo contains five seeded scenarios:
+
 1. Clear evidence and approval.
 2. Unclear input and manual-review fallback.
 3. Conflicting policies and explicit source selection.
 4. High-value refund and manager escalation.
 5. Unverified damage exception: an 18-day-old purchase, a damage report on day 12, and no verified exception policy. The safe outcome is to hold the decision and route it to a human.
 
-All cases and figures are synthetic demonstration data. The current app uses deterministic scenario logic, not live model inference. Decisions and aud¶»§q«^
+All cases and figures are synthetic demonstration data. The current app uses deterministic scenario logic, not live model inference. Decisions and audit history are stored in browser localStorage only; there is no shared backend or server-side audit ledger.
 
 ## ANTBOX assignment documentation
 
@@ -40,4 +41,8 @@ The full product assignment write-up is included in the docs folder:
 6. [Final compliance audit](./docs/06_final_compliance_audit.md)
 7. [Final audit report](./docs/FINAL_AUDIT_REPORT.md)
 
-These documents are provided for reviewer traceability. Research and competitor-testing limitations are disclosed in the relevant files; the documentation does not imply that incomplete primary research or hands-on testing was completed.
+The documents explicitly disclose incomplete primary research, incomplete hands-on competitor coverage, and the absence of external usability sessions. They do not present synthetic scenarios as genuine participant evidence.
+
+## Engineering
+
+The repository includes a seven-test Playwright suite, TypeScript typecheck, and production build workflow. See FINAL_ENGINEERING_AUDIT.md for verified checks and the remaining public-rendering issue.
