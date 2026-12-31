@@ -59,3 +59,17 @@ test('high-value refund cannot be approved or overridden by an agent', async ({ 
   await tab(page, 'High-value').click()
   await expect(page.getByText('Escalation', { exact: true })).toBeVisible()
 })
+
+
+test('unverified damage exception exposes the Proof Gap and routes to human review', async ({ page }) => {
+  await tab(page, 'Unverified exception').click()
+  await expect(page.getByRole('heading', { name: 'The Proof Gap' })).toBeVisible()
+  await expect(page.getByText('Applicable damage-exception policy', { exact: false }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Approval blocked' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Send to manual review' })).toBeVisible()
+  await page.getByRole('button', { name: 'Send to manual review' }).click()
+  await expect(page.getByText('Decision recorded')).toBeVisible()
+  await page.reload()
+  await tab(page, 'Unverified exception').click()
+  await expect(page.getByText('Decision recorded')).toBeVisible()
+})
