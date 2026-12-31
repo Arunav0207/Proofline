@@ -31,15 +31,15 @@ All cases and figures are synthetic demonstration data. The current app uses det
 
 ## ANTBOX assignment documentation
 
-The full product assignment write-up is included in the docs folder:
+The full product assignment write-up is included in the clearly named ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT folder:
 
-1. [User research](./docs/01_user_research.md)
-2. [Competitive teardown](./docs/02_competitive_teardown.md)
-3. [PRD and strategy](./docs/03_prd_and_strategy.md)
-4. [Usability and iteration](./docs/04_usability_and_iteration.md)
-5. [Metrics and experiment](./docs/05_metrics_and_experiment.md)
-6. [Final compliance audit](./docs/06_final_compliance_audit.md)
-7. [Final audit report](./docs/FINAL_AUDIT_REPORT.md)
+1. [User research](./ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT/01_user_research.md)
+2. [Competitive teardown](./ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT/02_competitive_teardown.md)
+3. [PRD and strategy](./ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT/03_prd_and_strategy.md)
+4. [Usability and iteration](./ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT/04_usability_and_iteration.md)
+5. [Metrics and experiment](./ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT/05_metrics_and_experiment.md)
+6. [Final compliance audit](./ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT/06_final_compliance_audit.md)
+7. [Final audit report](./ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT/FINAL_AUDIT_REPORT.md)
 
 The documents explicitly disclose incomplete primary research, incomplete hands-on competitor coverage, and the absence of external usability sessions. They do not present synthetic scenarios as genuine participant evidence.
 
