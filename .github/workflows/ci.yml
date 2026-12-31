@@ -40,7 +40,7 @@ jobs:
         run: pnpm build
 
       - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm dlx --package=@playwright/test playwright install --with-deps chromium
 
       - name: Run browser interaction tests
-        run: pnpm test:e2e
+        run: pnpm dlx --package=@playwright/test playwright test
