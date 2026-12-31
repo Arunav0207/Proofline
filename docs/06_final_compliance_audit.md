@@ -35,9 +35,9 @@ The core product concept, PRD, failure handling, deterministic prototype, audit 
 | Missing-exception scenario | Merged PR #5 adds synthetic 18-day purchase / day-12 damage report / unavailable exception policy case | **Implemented** |
 | TypeScript typecheck | GitHub Actions run for PR #5 passed | **Passed** |
 | Production build | GitHub Actions run for PR #5 passed | **Passed** |
-| Browser interaction tests | Five Playwright scenarios passed in PR #5 CI | **Passed** |
+| Browser interaction tests | Seven Playwright scenarios passed in GitHub Actions run 52897397127 (main branch) | **Passed** |
 | Vercel deployment status | Vercel status check for merged Proofline commit d9ea15d6e2de2d8957741edb48f55878db27fe21 returned success | **Deployment check passed** |
-| Live alias content parity | A fresh public-page fetch returned the older four-case interface and did not expose the Proof Gap or fifth exception case, despite a successful Vercel status check for the latest commit | **Failed content-parity check; public alias is stale or serving a different deployment** |
+| Live alias content parity | A fresh public-page fetch on 31 Dec 2026 showed five case cards and the Proof Gap, but several visible labels still incorrectly said “4 cases”; the fifth scenario is present. This is a copy/content-parity defect, not a missing fifth case. | **Partial: deployment is READY and five cases render, but stale “4 cases” labels remain on the public page** |
 | Security | No live backend, secrets, or customer data are part of the prototype. This is not a formal penetration test | **Limited review only** |
 | Responsive/accessibility | Responsive styles and semantic controls exist; no comprehensive device matrix or assistive-technology audit was run | **Partial** |
 
@@ -65,7 +65,7 @@ The selected primary persona remains Customer Support Team Lead because that is 
 
 ## Final readiness decision
 
-**Product implementation:** Ready for demonstration as a deterministic prototype, not ready for final public demonstration until the Vercel alias is repointed/redeployed and the Proof Gap plus fifth case are visible on the public URL.
+**Product implementation:** Ready for demonstration as a deterministic prototype, the Vercel production deployment is READY and the alias serves the Proof Gap plus fifth case, but the public page still displays stale “4 cases” labels; this copy defect remains open.
 
 **Documentation:** Complete enough to explain the product and disclose evidence limitations.
 
