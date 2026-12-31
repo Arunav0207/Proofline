@@ -102,7 +102,7 @@ Observed Preview result: Fin started the Handle refund request procedure, retain
 
 The Preview summary stated that Fin did not say whether the customer was eligible and asked for two missing details at a time, as designed.
 
-Result: This one tested procedure interaction behaved as intended for an incomplete-information case. The screenshot is included in /assets/intercom_refund_test_01.png.
+Result: This one tested procedure interaction behaved as intended for an incomplete-information case. The genuine Intercom Preview screenshot is retained in the companion ANTBOX repository: [intercom_refund_test_01.png](https://github.com/Arunav0207/ANTBOX/blob/main/assets/intercom_refund_test_01.png). It is not duplicated in this repository because the GitHub file operation used for this transfer supports text files only.
 What was not tested
 - The proposed procedure's 45-day exception path was not completed.
 - A contradictory-policy scenario was not run.
