@@ -26,12 +26,14 @@ export function DashboardHeader({
     const next = saved === 'light' ? 'light' : 'dark'
     setTheme(next)
     document.documentElement.dataset.theme = next
+    document.documentElement.classList.toggle('dark', next === 'dark')
   }, [])
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark'
     setTheme(next)
     document.documentElement.dataset.theme = next
+    document.documentElement.classList.toggle('dark', next === 'dark')
     window.localStorage.setItem('proofline:theme', next)
   }
 
