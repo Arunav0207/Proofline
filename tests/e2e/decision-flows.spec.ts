@@ -73,3 +73,29 @@ test('unverified damage exception exposes the Proof Gap and routes to human revi
   await tab(page, 'Unverified exception').click()
   await expect(page.getByText('Decision recorded')).toBeVisible()
 })
+
+
+test('dashboard is responsive and has no horizontal overflow on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Decision Review' })).toBeVisible()
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }))
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport)
+  await tab(page, 'Policy conflict').click()
+  await expect(page.getByText(/conflicting/i).first()).toBeVisible()
+})
+
+test('public demo renders five seeded cases and navigation remains accessible', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/')
+  await expect(page.getByRole('tab')).toHaveCount(5)
+  await expect(page.getByRole('tab', { name: /Unverified exception/i })).toBeVisible()
+  await page.getByRole('tab', { name: /Unclear input/i }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('tabpanel')).toContainText(/missing/i)
+  expect(errors).toEqual([])
+})
