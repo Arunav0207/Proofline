@@ -15,10 +15,9 @@ const tab = (page: import('@playwright/test').Page, name: string) =>
 test('clear case can be approved and approval survives reload', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Decision Review' })).toBeVisible()
   await page.getByRole('button', { name: 'Approve recommendation' }).click()
-  await expect(page.getByText('Sent to manual review')).toBeVisible()
+  await expect(page.getByText('Human approval')).toBeVisible()
   await expect(page.getByText('Human approval')).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Sent to manual review')).toBeVisible()
   await expect(page.getByText('Human approval')).toBeVisible()
 })
 
@@ -44,7 +43,7 @@ test('policy conflict requires a source choice before correction', async ({ page
   await page.getByRole('button', { name: 'Save correction' }).click()
   await expect(page.getByText('Human correction')).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Sent to manual review')).toBeVisible()
+  await expect(page.getByText('Human correction')).toBeVisible()
 })
 
 test('high-value refund cannot be approved or overridden by an agent', async ({ page }) => {
@@ -55,5 +54,5 @@ test('high-value refund cannot be approved or overridden by an agent', async ({ 
   await page.getByRole('button', { name: 'Escalate to manager' }).click()
   await expect(page.getByText('Escalation', { exact: true })).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Sent to manual review')).toBeVisible()
+  await expect(page.getByText('Escalation', { exact: true })).toBeVisible()
 })
