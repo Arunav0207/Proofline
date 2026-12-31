@@ -154,7 +154,7 @@ export function TrustPanel({
               </div>
             ))}
             <p className="border-t pt-2 text-[11px] leading-relaxed text-muted-foreground">
-              Computed locally from your session actions on the 4 demo cases — not live production AI telemetry.
+              Computed locally from your session actions on the 5 demo cases — not live production AI telemetry.
             </p>
           </div>
         </details>

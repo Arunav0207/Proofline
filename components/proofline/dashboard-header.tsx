@@ -57,7 +57,7 @@ export function DashboardHeader({
           </div>
           <p className="text-[13px] leading-relaxed text-muted-foreground text-pretty">
             {activeView === 'queue'
-              ? 'Evidence-first verification for 4 seeded support cases. Nothing is sent to external systems.'
+              ? 'Evidence-first verification for 5 seeded support cases. Nothing is sent to external systems.'
               : 'Traceable local audit trail of every evidence check, conflict resolution, block, and human decision.'}
           </p>
         </div>
