@@ -27,6 +27,7 @@ test('unclear input blocks approval and supports manual fallback', async ({ page
   await page.getByRole('button', { name: 'Send to manual review' }).click()
   await expect(page.getByText('Sent to manual review')).toBeVisible()
   await page.reload()
+  await tab(page, 'Unclear input').click()
   await expect(page.getByText('Sent to manual review')).toBeVisible()
 })
 
@@ -43,6 +44,7 @@ test('policy conflict requires a source choice before correction', async ({ page
   await page.getByRole('button', { name: 'Save correction' }).click()
   await expect(page.getByText('Human correction')).toBeVisible()
   await page.reload()
+  await tab(page, 'Policy conflict').click()
   await expect(page.getByText('Human correction')).toBeVisible()
 })
 
@@ -54,5 +56,6 @@ test('high-value refund cannot be approved or overridden by an agent', async ({ 
   await page.getByRole('button', { name: 'Escalate to manager' }).click()
   await expect(page.getByText('Escalation', { exact: true })).toBeVisible()
   await page.reload()
+  await tab(page, 'High-value').click()
   await expect(page.getByText('Escalation', { exact: true })).toBeVisible()
 })
