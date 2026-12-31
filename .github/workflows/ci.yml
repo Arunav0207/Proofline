@@ -40,10 +40,10 @@ jobs:
         run: pnpm build
 
       - name: Install browser test runner
-        run: npm install --no-save --package-lock=false @playwright/test
+        run: pnpm dlx --package=@playwright/test playwright --version
 
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: pnpm dlx --package=@playwright/test playwright install --with-deps chromium
 
       - name: Run browser interaction tests
-        run: npx playwright test
+        run: pnpm dlx --package=@playwright/test playwright test
