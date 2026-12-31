@@ -70,7 +70,14 @@ pnpm build
 pnpm start
 ```
 
-Browser tests are run in GitHub Actions with Chromium and Playwright.
+Browser tests are run in GitHub Actions with Chromium and Playwright. The suite covers seven journeys: approval persistence, unclear-input fallback, policy-conflict correction, manager escalation, missing-policy fallback, mobile overflow, and keyboard navigation.
+
+Run the browser suite locally after installing Playwright's Chromium binary:
+
+    pnpm dlx --package=@playwright/test playwright install --with-deps chromium
+    pnpm dlx --package=@playwright/test playwright test
+
+See [FINAL_SUBMISSION_GUIDE.md](FINAL_SUBMISSION_GUIDE.md) for public links and the submission checklist, and [FINAL_ENGINEERING_AUDIT.md](FINAL_ENGINEERING_AUDIT.md) for verification evidence and release limitations.
 
 ## Architecture
 
