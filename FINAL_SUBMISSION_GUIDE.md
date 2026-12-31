@@ -25,4 +25,4 @@ Requirements: Node.js 22+ and pnpm 12.3.4.
 Open http://localhost:3000.
 
 ## Evidence and limitations
-The assignment documents are in the docs folder. The primary-research sample, competitor hands-on testing, and two-person usability study do not meet the stated minimums; these gaps are disclosed in the compliance audit. Do not describe the assignment as fully compliant.
+The assignment documents are in the ASSIGNMENT_5_REQUIREMENTS_AND_AUDIT folder. The primary-research sample, competitor hands-on testing, and two-person usability study do not meet the stated minimums; these gaps are disclosed in the compliance audit. Do not describe the assignment as fully compliant.
