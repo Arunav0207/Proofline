@@ -1,9 +1,8 @@
 # PROOFLINE â€” Final Submission Guide
 
-## Links
+## Submission links
 - GitHub repository: https://github.com/Arunav0207/Proofline
 - Live prototype: https://proofline-red-eta.vercel.app/
-- Engineering verification: FINAL_ENGINEERING_AUDIT.md
 
 ## Project summary
 PROOFLINE is an evidence-first decision-review prototype for customer-support leads. It makes the proof gap explicit: evidence available, missing evidence, conflicting policies, and decisions requiring human judgement. The Evidence Trail links recommendation, source evidence, proof gap, human action, and a Decision Receipt.
@@ -25,4 +24,5 @@ Requirements: Node.js 22+ and pnpm 12.3.4.
 
 Open http://localhost:3000.
 
-#¶»§q«^
+## Evidence and limitations
+The assignment documents are in the docs folder. The primary-research sample, competitor hands-on testing, and two-person usability study do not meet the stated minimums; these gaps are disclosed in the compliance audit. Do not describe the assignment as fully compliant.
