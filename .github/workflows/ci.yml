@@ -39,11 +39,8 @@ jobs:
       - name: Build production app
         run: pnpm build
 
-      - name: Install browser test runner
-        run: pnpm dlx --package=@playwright/test playwright --version
-
       - name: Install Chromium
-        run: pnpm dlx --package=@playwright/test playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Run browser interaction tests
-        run: pnpm dlx --package=@playwright/test playwright test
+        run: pnpm test:e2e
