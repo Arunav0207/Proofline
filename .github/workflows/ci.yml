@@ -38,3 +38,12 @@ jobs:
 
       - name: Build production app
         run: pnpm build
+
+      - name: Install browser test runner
+        run: npm install --no-save --package-lock=false @playwright/test
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser interaction tests
+        run: npx playwright test
