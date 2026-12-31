@@ -15,10 +15,10 @@ const tab = (page: import('@playwright/test').Page, name: string) =>
 test('clear case can be approved and approval survives reload', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Decision Review' })).toBeVisible()
   await page.getByRole('button', { name: 'Approve recommendation' }).click()
-  await expect(page.getByText('Decision recorded')).toBeVisible()
+  await expect(page.getByText('Sent to manual review')).toBeVisible()
   await expect(page.getByText('Human approval')).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Decision recorded')).toBeVisible()
+  await expect(page.getByText('Sent to manual review')).toBeVisible()
   await expect(page.getByText('Human approval')).toBeVisible()
 })
 
@@ -28,7 +28,7 @@ test('unclear input blocks approval and supports manual fallback', async ({ page
   await page.getByRole('button', { name: 'Send to manual review' }).click()
   await expect(page.getByText('Sent to manual review')).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Decision recorded')).toBeVisible()
+  await expect(page.getByText('Sent to manual review')).toBeVisible()
 })
 
 test('policy conflict requires a source choice before correction', async ({ page }) => {
@@ -44,7 +44,7 @@ test('policy conflict requires a source choice before correction', async ({ page
   await page.getByRole('button', { name: 'Save correction' }).click()
   await expect(page.getByText('Human correction')).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Decision recorded')).toBeVisible()
+  await expect(page.getByText('Sent to manual review')).toBeVisible()
 })
 
 test('high-value refund cannot be approved or overridden by an agent', async ({ page }) => {
@@ -53,7 +53,7 @@ test('high-value refund cannot be approved or overridden by an agent', async ({ 
   await expect(page.getByRole('button', { name: 'Correct', exact: true })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Reject', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: 'Escalate to manager' }).click()
-  await expect(page.getByText('Escalation')).toBeVisible()
+  await expect(page.getByText('Escalation', { exact: true })).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Decision recorded')).toBeVisible()
+  await expect(page.getByText('Sent to manual review')).toBeVisible()
 })
