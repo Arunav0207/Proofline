@@ -1,6 +1,7 @@
 'use client'
 
-import { Compass, Menu, RotateCcw } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Compass, Menu, Moon, RotateCcw, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { NavView } from './app-sidebar'
 import { StatusPill } from './status-pill'
@@ -18,6 +19,22 @@ export function DashboardHeader({
   onShowGuide: () => void
   onReset: () => void
 }) {
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem('proofline:theme')
+    const next = saved === 'light' ? 'light' : 'dark'
+    setTheme(next)
+    document.documentElement.dataset.theme = next
+  }, [])
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    document.documentElement.dataset.theme = next
+    window.localStorage.setItem('proofline:theme', next)
+  }
+
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
@@ -45,6 +62,18 @@ export function DashboardHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={toggleTheme}
+          className="h-8 bg-card px-3"
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        >
+          {theme === 'dark' ? <Sun data-icon="inline-start" className="size-3.5" /> : <Moon data-icon="inline-start" className="size-3.5" />}
+          <span className="hidden sm:inline">{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+        </Button>
         {showGuideButton && activeView === 'queue' && (
           <Button variant="outline" size="sm" onClick={onShowGuide} className="h-8 bg-card px-3">
             <Compass data-icon="inline-start" className="size-3.5" strokeWidth={1.75} />
