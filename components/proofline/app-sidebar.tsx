@@ -88,7 +88,7 @@ export function AppSidebar({
             </span>
             <span className="flex items-center gap-1.5 text-[11px] text-sidebar-muted">
               <span aria-hidden className="size-1.5 rounded-full bg-emerald-400" />
-              Demo sandbox · 4 cases
+              Demo sandbox · 5 cases
             </span>
           </span>
         </div>
