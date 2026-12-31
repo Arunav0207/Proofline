@@ -121,7 +121,7 @@ export function ReviewDashboard() {
     setHighlightedSourceId(null)
     setHighlightDecision(false)
     setResetOpen(false)
-    showToast('Demo state reset to the 4 initial cases')
+    showToast('Demo state reset to the initial case set')
   }
 
   return (
@@ -251,7 +251,7 @@ export function ReviewDashboard() {
           </h2>
           <p className="text-[13px] leading-relaxed text-muted-foreground">
             This clears all decisions, evidence inspections, conflict resolutions, and audit records stored in
-            this browser and restores the 4 seeded demo cases.
+            this browser and restores the seeded demo cases.
           </p>
         </div>
         <div className="flex justify-end gap-2 bg-muted/40 px-5 py-3">

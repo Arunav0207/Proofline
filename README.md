@@ -19,11 +19,12 @@ The Evidence Trail connects the recommendation → supporting evidence → proof
 
 [Open the public prototype](https://proofline-red-eta.vercel.app/)
 
-Use the four seeded scenarios:
+Use the five seeded scenarios:
 1. Clear evidence and approval.
 2. Unclear input and manual-review fallback.
 3. Conflicting policies and explicit source selection.
 4. High-value refund and manager escalation.
+5. Unverified damage exception: an 18-day-old purchase, a damage report on day 12, and no verified exception policy. The safe outcome is to hold the decision and route it to a human.
 
 All cases and figures are synthetic demonstration data. The current app uses deterministic scenario logic, not live model inference. Decisions and audit events are stored in browser local storage; they are not shared across users or devices.
 

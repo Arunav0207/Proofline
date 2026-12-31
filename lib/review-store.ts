@@ -80,6 +80,7 @@ function seedState(): ReviewState {
       'case-b': 'pending',
       'case-c': 'pending',
       'case-d': 'pending',
+      'case-e': 'pending',
     },
     inspected: {},
     resolvedSource: {},
@@ -108,6 +109,14 @@ function seedState(): ReviewState {
         actor: AI_ACTOR,
         detail: 'Source conflict detected: 45-day vs 30-day return window (52% confidence).',
         timestamp: '2026-12-30T08:26:00.000Z',
+      },
+      {
+        id: 'seed-e',
+        caseId: 'case-e',
+        type: 'generated',
+        actor: AI_ACTOR,
+        detail: 'Held for human review: day-12 damage report exists, but the applicable exception policy is unavailable.',
+        timestamp: '2026-12-30T08:36:00.000Z',
       },
       {
         id: 'seed-d',

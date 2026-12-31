@@ -266,6 +266,37 @@ export const CASES: ReviewCase[] = [
       },
     ],
   },
+  {
+    id: 'case-e',
+    label: 'Unverified exception',
+    kind: 'unclear',
+    ticketId: 'SUP-20528',
+    customer: 'Casey Patel',
+    customerSince: 'Feb 2024',
+    orderId: '#48310',
+    orderValue: 219,
+    channel: 'Email',
+    problem: 'Damage reported inside the standard refund window; exception policy is missing',
+    customerMessage: 'I purchased this 18 days ago. I reported the damage on day 12. Your team told me to contact support for an exception. Can you refund it?',
+    recommendation: 'Hold the refund decision. The standard 14-day window has passed, while the damage report was made on day 12. The applicable damage-exception policy has not been verified.',
+    reasoning: [
+      { text: 'Purchase date is 18 days before the current case review.', sourceIds: ['ev-e1'] },
+      { text: 'Customer reported damage on day 12, before the standard 14-day window expired.', sourceIds: ['ev-e2'] },
+      { text: 'No authorised damage-exception policy is available to establish whether the day-12 report preserves eligibility.', sourceIds: ['ev-e3'] },
+    ],
+    confidence: 58,
+    risk: 'medium',
+    evidenceAvailable: false,
+    sourceConflict: false,
+    approvalBlockedReason: 'Do not confirm eligibility. The exception policy needed to interpret the day-12 damage report is missing.',
+    humanRequirement: 'Support lead must verify the applicable damage-exception policy',
+    missingInfo: ['Applicable damage-exception policy', 'Confirmation that the day-12 report qualifies under that policy'],
+    evidence: [
+      { id: 'ev-e1', title: 'Order record', section: 'Purchase date', excerpt: 'Purchase date: 18 days before review. Order value: $219.', updatedAt: '2026-12-31', status: 'verified', version: 'Order system snapshot' },
+      { id: 'ev-e2', title: 'Customer damage report', section: 'Original contact · day 12', excerpt: 'Customer reported visible product damage on day 12 after purchase. The original report timestamp is present in the ticket history.', updatedAt: '2026-12-31', status: 'verified', version: 'Ticket history' },
+      { id: 'ev-e3', title: 'Damage exception policy', section: 'Required policy source', excerpt: 'No current, authorised exception policy was returned for this case. Eligibility cannot be inferred from the standard refund window alone.', updatedAt: '2026-12-31', status: 'missing', version: 'Unavailable' },
+    ],
+  },
 ]
 
 export function getCase(id: string) {
