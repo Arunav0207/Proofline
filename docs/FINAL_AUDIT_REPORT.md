@@ -1,5 +1,7 @@
 # FINAL AUDIT REPORT — ANTBOX PRODUCT INTERN
 
+> **Verification addendum — 31 December 2026, after the original audit snapshot:** The current production deployment for commit `0ce4eac33d07aac28f958ee5219f2780ef8fc952` is reported `READY` by Vercel and the production alias `proofline-red-eta.vercel.app` is attached. A fresh public-page inspection confirms the Proof Gap and all five scenario cards are present, including Case E. However, visible copy still incorrectly says “4 cases” in the sidebar/header and trust-score explanation. This is a remaining presentation defect; do not claim it is fixed. The latest recorded GitHub Actions run `52897397127` passed dependency installation, TypeScript typecheck, production build, Chromium setup, and all seven Playwright tests. The assignment research and hands-on competitor evidence gaps remain as stated below.
+
 Audit date: 31 December 2026  
 Repositories: [ANTBOX](https://github.com/Arunav0207/ANTBOX) · [PROOFLINE](https://github.com/Arunav0207/Proofline)  
 Public prototype: https://proofline-red-eta.vercel.app/
@@ -8,7 +10,7 @@ Public prototype: https://proofline-red-eta.vercel.app/
 
 **Status: technically implemented prototype; assignment evidence remains incomplete. Not yet cleared for final submission.**
 
-The product's central deterministic workflow is implemented: five synthetic support scenarios, Proof Gap, evidence references, risk-aware decision controls, correction/escalation paths, browser-local audit history, and onboarding. The application has a production Vercel project linked to the correct GitHub repository. The latest copy-correction commit has been merged to `main`; its production deployment was still BUILDING at the time of this audit. A final public-content parity check is therefore still required.
+The product's central deterministic workflow is implemented: five synthetic support scenarios, Proof Gap, evidence references, risk-aware decision controls, correction/escalation paths, browser-local audit history, and onboarding. The application has a production Vercel project linked to the correct GitHub repository. The current production deployment is READY and the public alias is attached. A fresh public-page inspection confirms five scenario cards and the Proof Gap are present, but stale “4 cases” labels remain in visible copy. This copy defect remains open.
 
 The assignment is not fully compliant because:
 - Only one genuine survey response is documented, and that respondent is a frontline support agent rather than the selected Support Team Lead persona.
@@ -122,11 +124,11 @@ The prototype uses deterministic fixtures and browser local storage. It does not
 - Production deployment for commit `d9ea15d` reached READY.
 - PR #6 preview deployment for commit `5e420d7` reached READY.
 - PR #6 merged successfully; merge SHA `4052cffa282eb52c1c0a3b762dc8a5c87d45382b`.
-- Production deployment for merge commit `4052cff` was BUILDING when checked. No READY or public alias content-parity claim is made for that new deployment in this report.
+- Production deployment for merge commit `4052cff` was BUILDING when checked. The current deployment state and public-page check are recorded in the verification addendum at the top of this report.
 
 ### Previously recorded CI evidence
 
-The merged fifth-scenario release had a successful GitHub Actions run covering dependency installation, TypeScript typecheck, production build, Playwright runner setup, Chromium installation, and five end-to-end tests. The tests covered clear-case approval, unclear-input manual review, policy-conflict source resolution/correction, high-value escalation, and missing exception-policy fallback.
+GitHub Actions run 52897397127 passed dependency installation, TypeScript typecheck, production build, Chromium setup, and seven Playwright end-to-end tests covering dependency installation, TypeScript typecheck, production build, Playwright runner setup, Chromium installation, and five end-to-end tests. The tests covered clear-case approval, unclear-input manual review, policy-conflict source resolution/correction, high-value escalation, and missing exception-policy fallback.
 
 ### Not executed or not independently verified in this audit
 
@@ -142,7 +144,7 @@ The merged fifth-scenario release had a successful GitHub Actions run covering d
 
 Priority order:
 
-1. Confirm the post-merge production deployment reaches READY and verify the public alias shows all five cases and the Proof Gap.
+1. Confirm the post-merge production deployment reaches READY and verify the public alias shows all five cases and the Proof Gap, and correct the stale “4 cases” labels.
 2. Complete the primary research threshold with real target-persona participants.
 3. Finish the hands-on two-tool/two-task competitor teardown with screenshots.
 4. Run two-person usability tests and document actual iterations.
