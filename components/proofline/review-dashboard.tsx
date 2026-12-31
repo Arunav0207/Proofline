@@ -17,6 +17,7 @@ import { TrustPanel } from './trust-panel'
 import { DecisionPanel } from './decision-panel'
 import { AuditLog } from './audit-log'
 import { DecisionHistory } from './decision-history'
+import { ProofGap } from './proof-gap'
 
 export function ReviewDashboard() {
   const state = useReviewState()
@@ -179,6 +180,8 @@ export function ReviewDashboard() {
             )}
 
             <CaseTabs cases={CASES} activeId={active.id} statuses={state.statuses} onSelect={selectCase} />
+
+            <ProofGap reviewCase={active} inspected={inspectedList} conflictResolved={Boolean(resolvedSourceId)} onCiteSource={handleCiteSource} />
 
             <div
               role="tabpanel"
